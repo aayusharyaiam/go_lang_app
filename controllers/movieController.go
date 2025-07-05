@@ -13,16 +13,23 @@ import (
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
-var collection = config.GetCollection("movies")
+func HomeServer(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	
+	json.NewEncoder(w).Encode([]string{"Welcome to the Movie CRUD API", "This is a simple API to manage movies."})
+}
 
 // CreateMovie
 func CreateMovie(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
+	// get collection *after* Connect has run
+	collection := config.GetCollection("movies")
+
 	var movie models.Movie
 	_ = json.NewDecoder(r.Body).Decode(&movie)
 
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.TODO(), 5*time.Second)
 	defer cancel()
 
 	result, err := collection.InsertOne(ctx, movie)
@@ -38,7 +45,9 @@ func CreateMovie(w http.ResponseWriter, r *http.Request) {
 func GetMovies(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	collection := config.GetCollection("movies")
+
+	ctx, cancel := context.WithTimeout(context.TODO(), 30*time.Second)
 	defer cancel()
 
 	cursor, err := collection.Find(ctx, bson.M{})
@@ -62,10 +71,12 @@ func GetMovies(w http.ResponseWriter, r *http.Request) {
 func GetMovie(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
+	collection := config.GetCollection("movies")
+
 	params := mux.Vars(r)
 	id, _ := primitive.ObjectIDFromHex(params["id"])
 
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.TODO(), 5*time.Second)
 	defer cancel()
 
 	var movie models.Movie
@@ -82,6 +93,8 @@ func GetMovie(w http.ResponseWriter, r *http.Request) {
 func UpdateMovie(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
+	collection := config.GetCollection("movies")
+
 	params := mux.Vars(r)
 	id, _ := primitive.ObjectIDFromHex(params["id"])
 
@@ -92,7 +105,7 @@ func UpdateMovie(w http.ResponseWriter, r *http.Request) {
 		"$set": movie,
 	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.TODO(), 5*time.Second)
 	defer cancel()
 
 	_, err := collection.UpdateOne(ctx, bson.M{"_id": id}, update)
@@ -108,10 +121,12 @@ func UpdateMovie(w http.ResponseWriter, r *http.Request) {
 func DeleteMovie(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
+	collection := config.GetCollection("movies")
+
 	params := mux.Vars(r)
 	id, _ := primitive.ObjectIDFromHex(params["id"])
 
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	ctx, cancel := context.WithTimeout(context.TODO(), 5*time.Second)
 	defer cancel()
 
 	_, err := collection.DeleteOne(ctx, bson.M{"_id": id})
