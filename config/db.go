@@ -13,7 +13,9 @@ var DB *mongo.Database
 
 func Connect() {
 	clientOptions := options.Client().ApplyURI("mongodb://localhost:27017")
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+
+	// context.TODO is a placeholder if you haven’t yet decided about cancellation or timeouts
+	ctx, cancel := context.WithTimeout(context.TODO(), 10*time.Second)
 	defer cancel()
 
 	client, err := mongo.Connect(ctx, clientOptions)
